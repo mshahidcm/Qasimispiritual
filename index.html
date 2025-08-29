@@ -1,13 +1,136 @@
+import zipfile
+import os
 
-<!DOCTYPE html>
+# Folder for the mobile-friendly Qasimispiritual website
+folder_name = "/mnt/data/Qasimispiritual_mobile"
+os.makedirs(folder_name, exist_ok=True)
+
+# Save the mobile-friendly HTML code
+mobile_html_code = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Qasimispiritual</title>
+<style>
+body {margin:0; font-family:'Georgia', serif; line-height:1.8; background: url('https://i.ibb.co/5R5KZ6F/arabic-calligraphy-pattern.png') repeat; background-size: 400px; color:#2c3e50;}
+header {background: linear-gradient(135deg, rgba(46,139,87,0.95), rgba(60,179,113,0.95)); color:#fff; padding:40px 20px; text-align:center;}
+header h1 {font-size:2.5em; margin-bottom:10px;}
+header .arabic {font-size:1.8em; margin:15px 0; font-family:'Scheherazade New', serif;}
+header p {font-size:1.2em; font-style:italic;}
+.audio-player {margin-top:15px;}
+section {padding:40px 20px; max-width:900px; margin:auto; background:#ffffffdd; margin-top:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:center;}
+footer {text-align:center; background:#2c3e50; color:#fff; padding:15px; margin-top:30px; font-size:0.9em;}
+a {color:#2e8b57;}
+a:hover {text-decoration:underline;}
+.video-container {margin-top:20px; text-align:center;}
+video {max-width:90%; border-radius:10px; border:2px solid #2e8b57;}
+button {padding:10px 15px; background:#3cb371; color:#fff; border:none; border-radius:5px; cursor:pointer;}
+.admin-panel {position: fixed; top:10px; right:10px; background: rgba(46,139,87,0.9); color:#fff; padding:15px; border-radius:8px; display:none; z-index:999;}
+.admin-panel input, .admin-panel button {width:100%; margin-bottom:5px;}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap" rel="stylesheet">
 </head>
 <body>
-<h1>Qasimispiritual Website</h1>
-<p>Placeholder for your full HTML content. Replace this with your full HTML code.</p>
+
+<header>
+<h1>Qasimispiritual</h1>
+<div class="arabic">بسم الله الرحمن الرحيم</div>
+<p>Witness the spiritual world of <br> SHEIKH HABEEB AL QASIMI</p>
+
+<div class="audio-player">
+<audio id="backgroundAudio" controls loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+Your browser does not support the audio element.
+</audio>
+</div>
+</header>
+
+<section>
+<h2>Record or Upload Video</h2>
+<p>Use your mobile device to record or select a video and play it below.</p>
+<div class="video-container">
+  <input type="file" accept="video/*" capture="camera" id="videoInput">
+  <br><br>
+  <video id="mobileVideoPlayer" controls></video>
+</div>
+</section>
+
+<section>
+<h2>About</h2>
+<p>Come get the blessings of a divine spiritual leader and be a companion to make this world alive and enlightened.</p>
+</section>
+
+<section>
+<h2>Contact</h2>
+<p>Never miss to get in touch. <br>
+<a href="https://www.instagram.com/habeebchithari?igsh=ZGR2M29iMXlhMWEw" target="_blank">Follow on Instagram</a>
+</p>
+</section>
+
+<footer>
+<p>&copy; 2025 Qasimispiritual | All Rights Reserved</p>
+</footer>
+
+<div class="admin-panel" id="adminPanel">
+<h4>Admin Panel</h4>
+<input type="text" id="audioUrlInput" placeholder="Enter audio URL">
+<button onclick="updateAudio()">Update Audio</button>
+</div>
+
+<script>
+// Mobile video input handling
+const videoInput = document.getElementById('videoInput');
+const videoPlayer = document.getElementById('mobileVideoPlayer');
+
+videoInput.addEventListener('change', function(){
+    const file = this.files[0];
+    if(file){
+        const url = URL.createObjectURL(file);
+        videoPlayer.src = url;
+        videoPlayer.play();
+        localStorage.setItem('mobileVideoURL', url);
+    }
+});
+
+// Load persisted video if available
+if(localStorage.getItem('mobileVideoURL')){
+    videoPlayer.src = localStorage.getItem('mobileVideoURL');
+}
+
+// Admin panel (optional)
+const isAdmin = true;
+if(isAdmin){document.getElementById('adminPanel').style.display='block';}
+
+function updateAudio(){
+    const audioUrl = document.getElementById('audioUrlInput').value;
+    if(audioUrl){
+        const audioPlayer = document.getElementById('backgroundAudio');
+        audioPlayer.querySelector('source').src = audioUrl;
+        audioPlayer.load();
+        localStorage.setItem('audioURL', audioUrl);
+    }
+}
+
+// Load persisted audio if available
+if(localStorage.getItem('audioURL')){
+    document.getElementById('backgroundAudio').querySelector('source').src = localStorage.getItem('audioURL');
+    document.getElementById('backgroundAudio').load();
+}
+</script>
+
 </body>
 </html>
+"""
+
+with open(os.path.join(folder_name, "index.html"), "w") as f:
+    f.write(mobile_html_code)
+
+# Create zip
+zip_path = "/mnt/data/Qasimispiritual_mobile_website.zip"
+with zipfile.ZipFile(zip_path, 'w') as zipf:
+    for root, dirs, files in os.walk(folder_name):
+        for file in files:
+            zipf.write(os.path.join(root, file), os.path.relpath(os.path.join(root, file), folder_name))
+
+zip_path
